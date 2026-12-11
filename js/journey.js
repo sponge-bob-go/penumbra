@@ -62,26 +62,66 @@
   layout(location=1) in vec2 aCell;
   layout(location=2) in vec4 aRnd;
   uniform mat4 uVP; uniform vec2 uPlane; uniform vec2 uGrid; uniform float uZ;
-  uniform float uAsm; uniform float uExp; uniform float uDepth; uniform float uVel; uniform float uTime; uniform float uSide;
+  uniform float uAsm; uniform float uExp; uniform float uDepth; uniform float uVel; uniform float uTime; uniform float uSide; uniform float uMode;
   out vec2 vUv; out vec2 vLoc; out float vFly; out float vShade; out float vDist; out vec2 vPl;
   mat3 rot(vec3 a, float t){ a=normalize(a); float s=sin(t), c=cos(t), o=1.-c;
     return mat3(a.x*a.x*o+c, a.y*a.x*o+a.z*s, a.z*a.x*o-a.y*s, a.x*a.y*o-a.z*s, a.y*a.y*o+c, a.z*a.y*o+a.x*s, a.x*a.z*o+a.y*s, a.y*a.z*o-a.x*s, a.z*a.z*o+c); }
   void main(){
     vec2 ts=uPlane/uGrid;
     vec3 home=vec3(((aCell.x+.5)/uGrid.x-.5)*uPlane.x, (.5-(aCell.y+.5)/uGrid.y)*uPlane.y, 0.);
-    float dc=length(home.xy/uPlane);
-    // сборка: сначала центр, потом края, с разбросом
-    float ka=clamp((uAsm*1.75-(aRnd.w*.45+dc*.55))/.7,0.,1.); ka=1.-pow(1.-ka,3.);
-    vec3 from=vec3(home.xy*1.7 + (aRnd.xy-.5)*uPlane*vec2(1.2,1.5) + vec2(uSide*uPlane.x*.35,0.), -uDepth*(.5+aRnd.z*1.7));
-    // разлёт: от центра наружу и навстречу камере
-    float ke=clamp((uExp*1.75-(aRnd.z*.4+(.75-dc)*.6))/.7,0.,1.); ke=ke*ke;
-    vec2 dir=normalize(home.xy/uPlane + (aRnd.yx-.5)*.5 + 1e-4);
-    vec3 to=vec3(home.xy + dir*uPlane.x*(.45+aRnd.x*.9), uDepth*(.5+aRnd.y*1.3));
-    vec3 pos=mix(from, home, ka); pos=mix(pos, to, ke);
-    float ang=(1.-ka)*(aRnd.x-.5)*7. + ke*(aRnd.y-.5)*6.;
-    mat3 R=rot(aRnd.xyz-.5+vec3(0.,0.,.01), ang);
-    float scl=mix(.82, 1., ka*(1.-ke));
-    vec3 lp=R*vec3(aPos*ts*scl, 0.);
+    vec2 hn=home.xy/uPlane;                 // -.5….5
+    float dc=length(hn);
+    float sg=aRnd.x>.5 ? 1. : -1.;
+    vec3 pos=home; mat3 R=mat3(1.); float scl=1.; vec3 piv=vec3(0.);
+    float ka=1., ke=0.;
+    int m=int(uMode+.5);
+    if(m==0){
+      // Morpho — поток данных: строки сверху вниз влетают с боков; уход — в волнистую «долину сигналов»
+      ka=clamp((uAsm*1.8-((.5-hn.y)*.8+aRnd.w*.2))/.8,0.,1.); ka=1.-pow(1.-ka,3.);
+      ke=clamp((uExp*1.8-((hn.x+.5)*.8+aRnd.w*.2))/.8,0.,1.); ke=ke*ke;
+      float val=sin(hn.x*9.+hn.y*5.)*.5+.5;
+      vec3 from=home+vec3(sg*uPlane.x*(.7+aRnd.y*.7), 0., -uDepth*(.15+aRnd.z*.5));
+      vec3 to=home+vec3(0., -uPlane.y*(.5+val*.9), uDepth*(.35+val*1.));
+      pos=mix(mix(from,home,ka),to,ke);
+      R=rot(vec3(1.,0.,0.), ke*(.8+val*1.2)) * rot(vec3(0.,1.,0.), (1.-ka)*1.3*sg);
+    } else if(m==1){
+      // Versana — как мебель: панели откидываются на петлях колонка за колонкой; уход — выдвигаются ящиками
+      ka=clamp((uAsm*1.8-((hn.x+.5)*.75+(.5-hn.y)*.15+aRnd.w*.1))/.7,0.,1.); ka=1.-pow(1.-ka,3.);
+      float col=floor((hn.x+.5)*6.);
+      ke=clamp((uExp*1.8-(fract(col*.618)*.7+aRnd.w*.1))/.7,0.,1.); ke=ke*ke*(3.-2.*ke);
+      pos=home+vec3(0.,0.,-uDepth*.35*(1.-ka)) + vec3(0., -uPlane.y*.25*ke*ke, uDepth*ke*(.7+fract(col*.37)*.9));
+      if(ke>0.){ piv=vec3(0.,-ts.y*.5,0.); R=rot(vec3(1.,0.,0.), ke*1.45); }
+      else { piv=vec3(0.,ts.y*.5,0.); R=rot(vec3(1.,0.,0.), -(1.-ka)*1.57); }
+    } else if(m==2){
+      // SDS — танец: плитки закручиваются в воронку и раскручиваются наружу
+      ka=clamp((uAsm*1.8-(dc*.9+aRnd.w*.25))/.7,0.,1.); ka=1.-pow(1.-ka,3.);
+      ke=clamp((uExp*1.8-((.75-dc)*.6+aRnd.z*.3))/.7,0.,1.); ke=ke*ke;
+      float r=length(home.xy), a=atan(home.y,home.x)+(1.-ka)*3.6+ke*2.6;
+      float rr=r*(1.+(1.-ka)*1.4+ke*1.8)+(1.-ka)*uPlane.x*.18+ke*uPlane.x*.1;
+      pos=vec3(cos(a)*rr, sin(a)*rr, -uDepth*(1.-ka)*(.6+aRnd.z*.6)+uDepth*ke*(.5+aRnd.y*1.1));
+      R=rot(vec3(0.,0.,1.), (1.-ka)*3.2+ke*3.5) * rot(aRnd.xyz-.5+vec3(0.,0.,.01), ke*2.5);
+    } else if(m==3){
+      // Calypso — лепестки: плавно опускаются сверху, покачиваясь; уход — переворачиваются волной и улетают вверх
+      ka=clamp((uAsm*1.8-((hn.x+.5)*.3+aRnd.w*.7))/.8,0.,1.); ka=1.-pow(1.-ka,2.);
+      ke=clamp((uExp*1.8-(((hn.x+.5)+(.5-hn.y))*.45+aRnd.w*.1))/.6,0.,1.);
+      float sway=sin((1.-ka)*8.+aRnd.x*6.28)*ts.x*2.2*(1.-ka);
+      vec3 from=home+vec3(sway+(aRnd.y-.5)*uPlane.x*.3, uPlane.y*(1.+aRnd.y*.8), -uDepth*(.1+aRnd.z*.35));
+      vec3 to=home+vec3(0., uPlane.y*.8*ke*ke, uDepth*ke*(.6+aRnd.y*.8));
+      pos=mix(mix(from,home,ka),to,ke*ke);
+      R=rot(vec3(0.,1.,0.), ke*3.1416) * rot(vec3(aRnd.y-.5,.4,aRnd.x-.5), (1.-ka)*5.);
+    } else {
+      // ТандеМ — макро: экран распускается из одной точки в глубине; уход — разлетается навстречу
+      ka=clamp((uAsm*1.75-(dc*.8+aRnd.w*.2))/.7,0.,1.); ka=1.-pow(1.-ka,3.);
+      ke=clamp((uExp*1.75-(aRnd.z*.4+(.75-dc)*.6))/.7,0.,1.); ke=ke*ke;
+      vec3 from=vec3(home.xy*.05+(aRnd.xy-.5)*ts*2., -uDepth*(.9+aRnd.z*.4));
+      vec2 dir=normalize(hn + (aRnd.yx-.5)*.5 + 1e-4);
+      vec3 to=vec3(home.xy + dir*uPlane.x*(.45+aRnd.x*.9), uDepth*(.5+aRnd.y*1.3));
+      pos=mix(mix(from,home,ka),to,ke);
+      R=rot(aRnd.xyz-.5+vec3(0.,0.,.01), (1.-ka)*(aRnd.x-.5)*6. + ke*(aRnd.y-.5)*6.);
+      scl=mix(.25,1.,ka);
+    }
+    scl*=mix(.86,1.,ka*(1.-ke)+ke);
+    vec3 lp=R*(vec3(aPos*ts*scl, 0.)-piv)+piv;
     // волна по плиткам, когда страницу листают быстро
     float settled=ka*(1.-ke);
     pos.z += sin(home.y/uPlane.y*7. - home.x/uPlane.x*2. + uTime*4.)*uVel*ts.y*.55*settled;
@@ -322,6 +362,10 @@
   const bgs = feats.map((c) => hex(c.bg || '#000000'));
   const lum = (c) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
 
+  // у каждого кейса своя хореография сборки и ухода
+  const MODE_BY = { morpho: 0, versana: 1, sds: 2, 'calypso-studio': 3, 'tandem-site': 4 };
+  const MODES = feats.map((c, i) => MODE_BY[c.slug] ?? i % 5);
+
   // ---------- Состояние ----------
   const state = { p: 0, pS: null, vel: 0, scrollK: feats.map(() => 0), active: -1 };
   let dirty = 3, running = false, last = 0, frame = 0;
@@ -383,14 +427,16 @@
     const zi = -i0 * L.DZ;
     const d = camRel(t0) * L.D0;
     const side = i0 % 2 ? -1 : 1;
-    const orbit = Math.sin(Math.PI * smooth(0.16, 0.8, t0)) * 0.2 * side;
+    const CAM = [[0.16, 0], [0.3, 0], [0.1, 0.13], [0.22, 0.04], [0.14, 0]][MODES[i0]];
+    const orbit = Math.sin(Math.PI * smooth(0.16, 0.8, t0)) * CAM[0] * side;
+    const roll = Math.sin(Math.PI * smooth(0.05, 0.95, t0)) * CAM[1] * side;
     const yaw = orbit * smooth(0.0, 0.5, d / L.D0);
     const cam = [Math.sin(yaw) * Math.max(d, 0) - side * W * 0.015 * Math.sin(p * 2.3), H * 0.035 * Math.sin(p * 1.7 + 0.6), zi + Math.cos(yaw) * d];
     // пока экран впереди — смотрим на него, когда пролетаем сквозь — прямо по ходу
     const kL = smooth(0.35, 0.8, d / L.D0);
     const fw = [cam[0] * 0.5, cam[1] * 0.5, cam[2] - L.D0 * 0.6];
     const tgt = [lerp(fw[0], 0, kL), lerp(fw[1], 0, kL), lerp(fw[2], zi, kL)];
-    const VP = mul(persp(L.fov, W / H, 20, L.DZ * 3.2), lookAt(cam, tgt, [0, 1, 0]));
+    const VP = mul(persp(L.fov, W / H, 20, L.DZ * 3.2), lookAt(cam, tgt, [Math.sin(roll), Math.cos(roll), 0]));
 
     // ---- фон и цвет текста ----
     const tb = smooth(0.78, 1.0, t0);
@@ -436,7 +482,7 @@
       gl.uniform1f(u.uZ, -i * L.DZ);
       gl.uniform1f(u.uAsm, asm); gl.uniform1f(u.uExp, exp);
       gl.uniform1f(u.uScroll, cs.tex ? sk : 0); gl.uniform1f(u.uWin, cs.tex ? win : 1);
-      gl.uniform1f(u.uAlpha, 1); gl.uniform1f(u.uSide, i % 2 ? -1 : 1);
+      gl.uniform1f(u.uAlpha, 1); gl.uniform1f(u.uSide, i % 2 ? -1 : 1); gl.uniform1f(u.uMode, MODES[i]);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, gridCount);
       if (t >= 0.2 && t <= 0.8) active = i;
     }
