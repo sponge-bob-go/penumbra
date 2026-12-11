@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Penumbra — сайты для компаний, которым важно, какими их видят</title>
+<meta name="description" content="Penumbra — студия Богдана и Сергея. Проектируем и разрабатываем сайты и цифровые продукты для крупных компаний.">
+<meta name="theme-color" content="#F4F4F2">
+<meta property="og:title" content="Penumbra — студия Богдана и Сергея">
+<meta property="og:description" content="Проектируем и разрабатываем сайты для компаний, которым важно, какими их видят.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23111%22/%3E%3Crect x=%227%22 y=%227%22 width=%228%22 height=%228%22 rx=%221.5%22 fill=%22%23F4F4F2%22/%3E%3Crect x=%2217%22 y=%227%22 width=%228%22 height=%228%22 rx=%221.5%22 fill=%22%23F4F4F2%22 opacity=%22.45%22/%3E%3Crect x=%227%22 y=%2217%22 width=%228%22 height=%228%22 rx=%221.5%22 fill=%22%23F4F4F2%22 opacity=%22.45%22/%3E%3Crect x=%2217%22 y=%2217%22 width=%228%22 height=%228%22 rx=%221.5%22 fill=%22%23F4F4F2%22/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/bodoni-moda-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/golos-text-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/playfair-display-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/sergey.webp" as="image">
+<link rel="preload" href="img/bogdan.webp" as="image">
+<link rel="preload" href="img/atlas.webp" as="image">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/site.css">
+<script>document.documentElement.classList.add('js');try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('rm')}catch(e){}</script>
+</head>
+<body>
+
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="ld-grid" id="ld-grid"></div>
+  <p class="ld-count"><span id="ld-n">0</span></p>
+</div>
+
+<div class="cursor" id="cursor" aria-hidden="true"><span class="cur-ring"></span><span class="cur-l" id="cur-l">Проведите</span></div>
+
+<header class="nav ui" id="nav">
+  <a class="nav-logo" href="#top" aria-label="Penumbra, наверх">Penumbra</a>
+  <nav class="nav-links" aria-label="Разделы">
+    <a href="#work">Работы</a>
+    <a href="#studio">Студия</a>
+    <a href="#approach">Подход</a>
+    <a href="#contact">Контакты</a>
+  </nav>
+  <a class="nav-cta" href="#contact">Обсудить проект</a>
+</header>
+
+<main>
+  <section class="hero" id="top" aria-label="Penumbra">
+    <div class="hero-stage" id="stage">
+      <canvas id="gl" aria-hidden="true"></canvas>
+
+      <!-- Без WebGL и при reduced motion видна эта статичная версия -->
+      <div class="hero-static" aria-hidden="true">
+        <p class="hs-word">Penumbra</p>
+        <img class="hs-p hs-s" src="img/sergey.webp" alt="" width="1200" height="1600">
+        <img class="hs-p hs-b" src="img/bogdan.webp" alt="" width="1086" height="1448">
+      </div>
+
+      <h1 class="sr-only">Penumbra — студия Богдана и Сергея: сайты и цифровые продукты для крупных компаний</h1>
+
+      <div class="tags" aria-hidden="true">
+        <div class="tag" id="tag-s"><span class="tag-line"></span><span class="tag-dot"></span><p class="tag-t"><b>Сергей</b><span>сооснователь, CEO</span></p></div>
+        <div class="tag" id="tag-b"><span class="tag-line"></span><span class="tag-dot"></span><p class="tag-t"><b>Богдан</b><span>сооснователь, CEO</span></p></div>
+      </div>
+
+      <div class="hero-copy ui" data-in>
+        <p class="hc-def">Penumbra — студия Богдана и&nbsp;Сергея</p>
+        <p class="hc-lead">Проектируем и&nbsp;разрабатываем сайты для&nbsp;компаний, которым важно, какими их&nbsp;видят.</p>
+      </div>
+
+      <div class="hero-hint ui" data-in>
+        <p class="hh-a" id="hint-a"><span class="only-fine">Проведите курсором</span><span class="only-touch">Проведите пальцем</span> — мы собраны из&nbsp;своих работ</p>
+        <p class="hh-b" id="hint-b">Зажмите кнопку, чтобы увидеть всё сразу</p>
+      </div>
+
+      <div class="hero-meter ui" data-in aria-hidden="true">
+        <span class="hm-ico" id="hm-ico"></span>
+        <p class="hm-t"><span>Фрагменты</span><b>11 наших сайтов</b></p>
+      </div>
+
+      <p class="hero-scroll ui" data-in aria-hidden="true">Листайте дальше</p>
+    </div>
+  </section>
+
+  <!-- ===== Манифест: слова проявляются, затем экран собирается из плиток ===== -->
+  <section class="manifest" id="manifest" aria-label="Манифест">
+    <div class="mf-stage">
+      <div class="mf-float" id="mf-float" aria-hidden="true"></div>
+      <p class="mf-text" id="mf-text">Ваш сайт открывают партнёры, инвесторы, будущие сотрудники и&nbsp;проверяющие. Каждому хватает нескольких секунд, чтобы решить, можно&nbsp;ли вам доверять. Мы&nbsp;проектируем эти секунды.</p>
+      <p class="mf-sign">Penumbra — Богдан и&nbsp;Сергей</p>
+      <div class="mf-wipe" id="mf-wipe" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ===== Работы: вступление ===== -->
+  <section class="work-intro" id="work" aria-labelledby="work-h">
+    <h2 class="wi-h" id="work-h"><span class="wi-line"><span>Работы</span></span></h2>
+    <div class="wi-side">
+      <p class="wi-lead">Пять проектов целиком, от&nbsp;первого экрана до&nbsp;подвала. Листайте: сайт соберётся из&nbsp;фрагментов, прокрутится перед вами и&nbsp;уступит место следующему. Любой можно открыть вживую.</p>
+      <p class="wi-count"><b id="wi-n">5</b> больших сцен, <b id="wi-all">11</b> работ в&nbsp;индексе</p>
+    </div>
+  </section>
+
+  <!-- ===== Кейсы: путешествие по сайтам ===== -->
+  <section class="journey" id="cases" aria-label="Избранные работы">
+    <div class="jr-stage" id="jr-stage">
+      <div class="jr-back" id="jr-back"></div>
+      <canvas id="jr-gl" aria-hidden="true"></canvas>
+      <div class="jr-front" id="jr-front"></div>
+      <div class="jr-dots" id="jr-dots" aria-hidden="true"></div>
+      <div class="jr-prog" id="jr-prog" aria-hidden="true"><span>Пролистано</span><i><b></b></i></div>
+    </div>
+  </section>
+
+  <!-- ===== Индекс всех работ ===== -->
+  <section class="index" id="index" aria-labelledby="ix-h">
+    <div class="ix-head">
+      <h2 class="ix-h" id="ix-h">Все работы</h2>
+      <p class="ix-n" id="ix-n">11</p>
+    </div>
+    <div class="ix-cols" aria-hidden="true"><span>Проект</span><span>Сфера</span><span>Город</span><span></span></div>
+    <ul class="ix-list" id="ix-list"></ul>
+  </section>
+  <div class="peek" id="peek" aria-hidden="true"><img id="peek-img" alt=""></div>
+
+  <!-- ===== Студия ===== -->
+  <section class="studio" id="studio" aria-labelledby="st-h">
+    <h2 class="st-h" id="st-h">Нас двое, и&nbsp;мы&nbsp;оба делаем всё: от&nbsp;первого разговора и&nbsp;текстов до&nbsp;дизайна, кода и&nbsp;запуска. Проект ведут те, кто его придумал.</h2>
+    <div class="st-pair">
+      <figure class="st-p" data-par="-0.08">
+        <div class="st-ph" data-tiles data-src="img/bogdan.webp">
+          <img class="st-g" src="img/bogdan.webp" alt="Богдан" loading="lazy">
+        </div>
+        <figcaption><b>Богдан</b><span>сооснователь и CEO</span></figcaption>
+      </figure>
+      <figure class="st-p" data-par="0.08">
+        <div class="st-ph" data-tiles data-src="img/sergey.webp">
+          <img class="st-g" src="img/sergey.webp" alt="Сергей" loading="lazy">
+        </div>
+        <figcaption><b>Сергей</b><span>сооснователь и CEO</span></figcaption>
+      </figure>
+    </div>
+    <p class="st-note"><span class="only-fine">Наведите</span><span class="only-touch">Нажмите</span> на&nbsp;фото — за&nbsp;нами наши работы.</p>
+  </section>
+
+  <!-- ===== Подход: четыре шага, плитки собираются по мере пути ===== -->
+  <section class="approach" id="approach" aria-labelledby="ap-h">
+    <div class="ap-stage">
+      <div class="ap-top">
+        <h2 class="ap-h" id="ap-h">Как мы работаем</h2>
+        <div class="ap-ico" id="ap-ico" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <ol class="ap-track" id="ap-track">
+        <li class="ap-card"><span class="ap-n">1</span><h3>Разбираемся</h3><p>Начинаем не&nbsp;с&nbsp;картинок, а&nbsp;с&nbsp;вопросов: кто открывает сайт, что он&nbsp;должен понять за&nbsp;десять секунд, что скажут юристы и&nbsp;ИТ-служба. На&nbsp;выходе — структура, сроки и&nbsp;смета без звёздочек.</p></li>
+        <li class="ap-card"><span class="ap-n">2</span><h3>Проектируем</h3><p>Пишем тексты и&nbsp;собираем прототип раньше, чем рисуем. Проверяем на&nbsp;ваших настоящих данных, а&nbsp;не&nbsp;на&nbsp;заглушках, поэтому решения не&nbsp;разваливаются к&nbsp;запуску.</p></li>
+        <li class="ap-card"><span class="ap-n">3</span><h3>Делаем</h3><p>Дизайн и&nbsp;код делают одни и&nbsp;те&nbsp;же двое. Ссылка на&nbsp;живую версию появляется в&nbsp;первые недели: вы&nbsp;видите, как растёт сайт, а&nbsp;не&nbsp;ждёте финальной презентации.</p></li>
+        <li class="ap-card"><span class="ap-n">4</span><h3>Запускаем</h3><p>Выкладываем на&nbsp;ваш сервер, подключаем аналитику, отдаём исходники и&nbsp;инструкции. Если после запуска что-то понадобится, вы&nbsp;пишете нам, а&nbsp;не&nbsp;в&nbsp;поддержку.</p></li>
+      </ol>
+      <div class="ap-line" aria-hidden="true"><span id="ap-fill"></span></div>
+    </div>
+  </section>
+
+  <!-- ===== Финал ===== -->
+  <section class="contact" id="contact" aria-labelledby="ct-h">
+    <div class="ct-trail" id="ct-trail" aria-hidden="true"></div>
+    <h2 class="ct-h" id="ct-h">Напишите, какой сайт нужен. В&nbsp;тот&nbsp;же день ответим, как мы&nbsp;его видим.</h2>
+    <div class="ct-actions" id="ct-actions"></div>
+    <p class="ct-word" aria-hidden="true">Penumbra</p>
+    <footer class="ct-foot">
+      <span>© 2026 Penumbra</span>
+      <nav aria-label="Разделы внизу"><a href="#work">Работы</a><a href="#studio">Студия</a><a href="#approach">Подход</a><a href="#top">Наверх</a></nav>
+    </footer>
+  </section>
+
+  <!-- Окно с живым сайтом -->
+  <div class="live" id="live" role="dialog" aria-modal="true" aria-labelledby="live-t" hidden>
+    <div class="live-in">
+      <div class="live-bar">
+        <p class="live-t"><b id="live-t"></b><span id="live-f"></span></p>
+        <a class="live-ext" id="live-ext" href="#" target="_blank" rel="noopener">В новой вкладке</a>
+        <button type="button" class="live-x" id="live-x">Закрыть</button>
+      </div>
+      <iframe id="live-frame" title="Живой сайт"></iframe>
+    </div>
+  </div>
+</main>
+
+<script src="js/vendor/gsap.min.js"></script>
+<script src="js/vendor/ScrollTrigger.min.js"></script>
+<script src="js/vendor/lenis.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/main.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/journey.js"></script>
+</body>
+</html>
