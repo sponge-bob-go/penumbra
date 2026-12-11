@@ -247,7 +247,21 @@ p{margin:0}
 .ap-ico i.on{background-size:1600% 1600%;border-color:transparent;animation:apPop .6s var(--ease)}
 @keyframes apPop{from{transform:scale(.4)}to{transform:none}}
 .ap-track{list-style:none;margin:0;padding:0 0 0 var(--pad);display:flex;gap:3vw;will-change:transform;margin-top:10vh}
-.ap-card{flex:none;width:min(36vw,520px);padding-top:26px;border-top:1px solid rgba(255,255,255,.25)}
+.ap-card{position:relative;flex:none;width:min(36vw,520px);padding-top:26px;border-top:1px solid rgba(255,255,255,.25);opacity:.28;transition:opacity .8s var(--ease)}
+.ap-card::before{content:'';position:absolute;left:0;top:-1px;height:1px;width:0;background:#fff;transition:width 1.1s var(--ease)}
+.ap-card.seen{opacity:.5}.ap-card.on{opacity:1}
+.ap-card.on::before,.ap-card.seen::before{width:100%}
+.ap-art{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:min(100%,280px);margin-bottom:30px}
+.ap-art i{aspect-ratio:1;border-radius:4px;transform:scale(.2);opacity:0;transition:transform .9s var(--ease) var(--d,0s),opacity .5s var(--d,0s),border-color .6s}
+.ap-art i.t{background:url(../img/atlas.webp) 0 0/1600% 1600%}
+.ap-art i.w{border:1px solid rgba(255,255,255,.28)}
+.ap-art i.e{background:radial-gradient(circle,rgba(255,255,255,.4) 1.2px,transparent 1.8px)}
+.ap-card.on .ap-art i,.ap-card.seen .ap-art i{transform:none;opacity:1}
+.ap-card[data-step="4"].on .ap-art{filter:drop-shadow(0 0 22px rgba(190,205,255,.18))}
+.ap-n{transition:color .8s var(--ease)}
+.ap-card.on .ap-n{color:#fff}
+.ap-out{margin-top:22px!important;font-size:13px!important;opacity:.55!important;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+.ap-out::before{content:'';width:18px;height:1px;background:currentColor}
 .ap-n{display:block;font-family:'Bodoni Moda',serif;font-size:clamp(80px,9vw,150px);line-height:.85;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.7)}
 .ap-card h3{margin:22px 0 12px;font-weight:500;font-size:22px}
 .ap-card p{font-size:16px;line-height:1.5;opacity:.75;max-width:30em}
@@ -308,4 +322,5 @@ p{margin:0}
   .live-ext{display:none}
 }
 .rm .manifest{height:auto}.rm .mf-stage{position:relative;height:auto;padding:20vh var(--pad)}.rm .mf-text .w{opacity:1}
+.rm .ap-card{opacity:1}.rm .ap-art i{transform:none;opacity:1}
 .rm .approach{height:auto}.rm .ap-stage{position:relative;height:auto;padding:14vh 0}.rm .ap-top{position:relative;top:0;left:auto;right:auto;margin:0 var(--pad)}.rm .ap-track{flex-wrap:wrap}

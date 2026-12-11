@@ -247,6 +247,27 @@
   // ---------- Подход: горизонтальная лента, плитки собираются по шагам ----------
   const track = $('#ap-track'), fill = $('#ap-fill');
   const icoT = $$('#ap-ico i').map((e) => tile(e, pick()));
+  // у каждого шага своя мозаика: фрагменты → каркас → почти собрано → цельный сайт
+  const apCards = $$('.ap-card');
+  const plan = { 1: [3, 9, 14], 2: [2, 7], 3: [0, 1, 2, 4, 6, 7, 8, 9, 11, 13, 14], 4: null };
+  apCards.forEach((card) => {
+    const k = +card.dataset.step, art = $('.ap-art', card), on = plan[k];
+    for (let i = 0; i < 18; i++) {
+      const e = document.createElement('i');
+      const filled = on === null || on.includes(i);
+      e.className = filled ? 't' : (k === 1 ? 'e' : 'w');
+      if (filled) tile(e, pick());
+      const r = (i / 6) | 0, c = i % 6;
+      e.style.setProperty('--d', ((c + r) * 0.045 + Math.random() * 0.08).toFixed(3) + 's');
+      art.appendChild(e);
+    }
+  });
+  let apActive = -1;
+  function stepOn(a) {
+    if (a === apActive) return;
+    apActive = a;
+    apCards.forEach((c, i) => { c.classList.toggle('on', i === a); c.classList.toggle('seen', i < a); });
+  }
   if (track && !RM) {
     const mm = gsap.matchMedia();
     mm.add('(min-width: 821px)', () => {
@@ -257,11 +278,12 @@
           const q = ioCubic(clamp((self.progress - 0.1) / 0.8, 0, 1));
           gsap.set(track, { x: -travel() * q });
           phase(self.progress);
+          stepOn(Math.min(3, Math.round(q * 3)));
         } });
       return () => { st.kill(); gsap.set(track, { x: 0 }); };
     });
     mm.add('(max-width: 820px)', () => {
-      const st = ScrollTrigger.create({ trigger: '.approach', start: 'top 60%', end: 'bottom 60%', scrub: true, onUpdate(self) { phase(self.progress); } });
+      const st = ScrollTrigger.create({ trigger: '.approach', start: 'top 60%', end: 'bottom 60%', scrub: true, onUpdate(self) { phase(self.progress); stepOn(Math.min(3, Math.floor(self.progress * 4))); } });
       return () => st.kill();
     });
   }
